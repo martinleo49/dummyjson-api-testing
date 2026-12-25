@@ -1,7 +1,0 @@
-ID,Title,Method,Endpoint,Request Body,Expected Status,Expected Result,Actual Status,Result
-TC-01,List products,GET,/products,,200,"Non-empty products array; each item has id, title and price",200,Pass
-TC-02,Get product by ID,GET,/products/1,,200,id is 1; title is a string; price is a number,200,Pass
-TC-03,Get non-existent product,GET,/products/999999,,404,"Message contains ""not found""",404,Pass
-TC-04,Create product,POST,/products/add,"{""title"":""Wireless Mechanical Keyboard"",""price"":79.99,""stock"":25,""category"":""electronics""}",201,Sent title and a numeric ID are returned,201,Pass
-TC-05,Update product,PUT,/products/1,"{""title"":""Wireless Mechanical Keyboard Pro"",""price"":89.99}",200,Updated title and price are returned,200,Pass
-TC-06,Delete product,DELETE,/products/1,,200,isDeleted is true; deletedOn is a string,200,Pass
