@@ -1,27 +1,22 @@
 # Test Plan: DummyJSON Products API
 
 ## Objective
-Verify that the products endpoints return the expected status codes and data for CRUD and negative scenarios.
+Verify status codes and response data for CRUD and negative scenarios.
 
 ## Scope
-**In scope:** list, get by ID, non-existent ID, create, update and delete.
+**In:** list, get, create, update, delete, non-existent IDs and invalid input.
 
-**Out of scope:** authentication, load and security testing, and other DummyJSON resources.
+**Out:** authentication, load, security and other DummyJSON resources.
 
 ## Approach
-Functional API testing in Postman. Each test case has three assertions: status code, response time below 1500 ms, and one check on the response content.
+Each test case has three assertions: status code, response time and response content. The 1500 ms limit is a threshold chosen for these functional runs. It is not a performance test or benchmark.
 
-## Environment
-- Base URL: `https://dummyjson.com` (variable `baseUrl`)
-- Tool: Postman (Collection Runner)
-
-## Entry and Exit Criteria
+## Criteria
 - **Entry:** API available; collection and environment imported.
-- **Exit:** all 6 test cases executed and failures reported as bugs.
+- **Exit:** all test cases executed; failures analyzed and documented.
 
-## Risks and Limitations
-- DummyJSON is a public API, so availability and data may change.
-- POST, PUT and DELETE are simulated and not persisted.
+## Limitations
+POST, PUT and DELETE are simulated and not persisted. Data and availability may change.
 
 ## Results
-6 test cases executed, 18/18 assertions passed, no bugs found.
+10 test cases: 8 passed, 2 failed. 30 assertions: 26 passed, 4 failed. The failures (TC-07, TC-09) are documented as observed limitations.
