@@ -25,19 +25,27 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 200\", function () {",
+              "pm.test(\"Status code is 200\", () => {",
               "    pm.response.to.have.status(200);",
               "});",
               "",
-              "pm.test(\"Response time is below 1500ms\", function () {",
+              "pm.test(\"Response time is below 1500ms\", () => {",
               "    pm.expect(pm.response.responseTime).to.be.below(1500);",
               "});",
               "",
-              "pm.test(\"Returns a list with required fields\", function () {",
-              "    const { products } = pm.response.json();",
+              "pm.test(\"Returns a list with required fields and valid types\", () => {",
+              "    const { products, total, skip, limit } = pm.response.json();",
               "    pm.expect(products).to.be.an(\"array\").that.is.not.empty;",
-              "    products.forEach(p => pm.expect(p).to.include.keys(\"id\", \"title\", \"price\"));",
-              "});"
+              "    pm.expect(total).to.be.a(\"number\");",
+              "    pm.expect(skip).to.eql(0);",
+              "    pm.expect(products.length).to.eql(limit);",
+              "    products.forEach(p => {",
+              "        pm.expect(p.id).to.be.a(\"number\");",
+              "        pm.expect(p.title).to.be.a(\"string\").that.is.not.empty;",
+              "        pm.expect(p.price).to.be.a(\"number\").above(0);",
+              "    });",
+              "});",
+              ""
             ]
           }
         }
@@ -65,20 +73,27 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 200\", function () {",
+              "pm.test(\"Status code is 200\", () => {",
               "    pm.response.to.have.status(200);",
               "});",
               "",
-              "pm.test(\"Response time is below 1500ms\", function () {",
+              "pm.test(\"Response time is below 1500ms\", () => {",
               "    pm.expect(pm.response.responseTime).to.be.below(1500);",
               "});",
               "",
-              "pm.test(\"Returns product 1 with valid types\", function () {",
+              "pm.test(\"Returns product 1 with valid fields, types and dates\", () => {",
               "    const p = pm.response.json();",
               "    pm.expect(p.id).to.eql(1);",
-              "    pm.expect(p.title).to.be.a(\"string\");",
-              "    pm.expect(p.price).to.be.a(\"number\");",
-              "});"
+              "    pm.expect(p.title).to.be.a(\"string\").that.is.not.empty;",
+              "    pm.expect(p.category).to.be.a(\"string\").that.is.not.empty;",
+              "    pm.expect(p.price).to.be.a(\"number\").above(0);",
+              "    pm.expect(p.stock).to.be.a(\"number\").at.least(0);",
+              "    [p.meta.createdAt, p.meta.updatedAt].forEach(date => {",
+              "        pm.expect(date).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/);",
+              "        pm.expect(Number.isNaN(Date.parse(date))).to.be.false;",
+              "    });",
+              "});",
+              ""
             ]
           }
         }
@@ -106,17 +121,20 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 404\", function () {",
+              "pm.test(\"Status code is 404\", () => {",
               "    pm.response.to.have.status(404);",
               "});",
               "",
-              "pm.test(\"Response time is below 1500ms\", function () {",
+              "pm.test(\"Response time is below 1500ms\", () => {",
               "    pm.expect(pm.response.responseTime).to.be.below(1500);",
               "});",
               "",
-              "pm.test(\"Returns a not found message\", function () {",
-              "    pm.expect(pm.response.json().message).to.include(\"not found\");",
-              "});"
+              "pm.test(\"Returns only the not found message for the requested ID\", () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.message).to.eql(\"Product with id '999999' not found\");",
+              "    pm.expect(body).to.not.have.any.keys(\"id\", \"title\", \"price\");",
+              "});",
+              ""
             ]
           }
         }
@@ -158,20 +176,24 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 201\", function () {",
+              "pm.test(\"Status code is 201\", () => {",
               "    pm.response.to.have.status(201);",
               "});",
               "",
-              "pm.test(\"Response time is below 1500ms\", function () {",
+              "pm.test(\"Response time is below 1500ms\", () => {",
               "    pm.expect(pm.response.responseTime).to.be.below(1500);",
               "});",
               "",
-              "pm.test(\"Returns the sent title and a new ID\", function () {",
+              "pm.test(\"Returns all sent fields and a new ID\", () => {",
               "    const sent = JSON.parse(pm.request.body.raw);",
               "    const p = pm.response.json();",
+              "    pm.expect(p.id).to.be.a(\"number\").above(0);",
               "    pm.expect(p.title).to.eql(sent.title);",
-              "    pm.expect(p.id).to.be.a(\"number\");",
-              "});"
+              "    pm.expect(p.price).to.eql(sent.price);",
+              "    pm.expect(p.stock).to.eql(sent.stock);",
+              "    pm.expect(p.category).to.eql(sent.category);",
+              "});",
+              ""
             ]
           }
         }
@@ -213,20 +235,24 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 200\", function () {",
+              "pm.test(\"Status code is 200\", () => {",
               "    pm.response.to.have.status(200);",
               "});",
               "",
-              "pm.test(\"Response time is below 1500ms\", function () {",
+              "pm.test(\"Response time is below 1500ms\", () => {",
               "    pm.expect(pm.response.responseTime).to.be.below(1500);",
               "});",
               "",
-              "pm.test(\"Returns the updated title and price\", function () {",
+              "pm.test(\"Returns the updated fields and keeps the product ID\", () => {",
               "    const sent = JSON.parse(pm.request.body.raw);",
               "    const p = pm.response.json();",
+              "    pm.expect(p.id).to.eql(1);",
               "    pm.expect(p.title).to.eql(sent.title);",
               "    pm.expect(p.price).to.eql(sent.price);",
-              "});"
+              "    pm.expect(p.stock).to.be.a(\"number\");",
+              "    pm.expect(p.category).to.be.a(\"string\").that.is.not.empty;",
+              "});",
+              ""
             ]
           }
         }
@@ -254,19 +280,221 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"Status code is 200\", function () {",
+              "pm.test(\"Status code is 200\", () => {",
               "    pm.response.to.have.status(200);",
               "});",
               "",
-              "pm.test(\"Response time is below 1500ms\", function () {",
+              "pm.test(\"Response time is below 1500ms\", () => {",
               "    pm.expect(pm.response.responseTime).to.be.below(1500);",
               "});",
               "",
-              "pm.test(\"Marks the product as deleted\", function () {",
+              "pm.test(\"Marks the correct product as deleted with a valid date\", () => {",
               "    const p = pm.response.json();",
+              "    pm.expect(p.id).to.eql(1);",
+              "    pm.expect(p.title).to.be.a(\"string\").that.is.not.empty;",
               "    pm.expect(p.isDeleted).to.be.true;",
-              "    pm.expect(p.deletedOn).to.be.a(\"string\");",
-              "});"
+              "    pm.expect(p.deletedOn).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/);",
+              "    pm.expect(Number.isNaN(Date.parse(p.deletedOn))).to.be.false;",
+              "});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-07 Create Product Without Title",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/products/add",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "add"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"price\": 29.99\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", () => {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response time is below 1500ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});",
+              "",
+              "pm.test(\"Returns an error message\", () => {",
+              "    pm.expect(pm.response.json().message).to.be.a(\"string\").that.is.not.empty;",
+              "});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-08 Update Non-Existent Product",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/products/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "999999"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Ghost Product\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", () => {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Response time is below 1500ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});",
+              "",
+              "pm.test(\"Returns a not found message\", () => {",
+              "    pm.expect(pm.response.json().message).to.include(\"not found\");",
+              "});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-09 Create Product With Invalid Price",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/products/add",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "add"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Invalid Price Product\",\n  \"price\": \"abc\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 400\", () => {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Response time is below 1500ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});",
+              "",
+              "pm.test(\"Returns an error message\", () => {",
+              "    pm.expect(pm.response.json().message).to.be.a(\"string\").that.is.not.empty;",
+              "});",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "TC-10 Delete Non-Existent Product",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/products/999999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "products",
+            "999999"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", () => {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Response time is below 1500ms\", () => {",
+              "    pm.expect(pm.response.responseTime).to.be.below(1500);",
+              "});",
+              "",
+              "pm.test(\"Returns a not found message\", () => {",
+              "    pm.expect(pm.response.json().message).to.include(\"not found\");",
+              "});",
+              ""
             ]
           }
         }

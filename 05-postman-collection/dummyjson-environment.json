@@ -4,7 +4,6 @@
     {
       "key": "baseUrl",
       "value": "https://dummyjson.com",
-      "type": "default",
       "enabled": true
     }
   ],
